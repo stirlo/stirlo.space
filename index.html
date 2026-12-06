@@ -27,14 +27,26 @@
         }
         canvas {
             display: block;
-            background-color: black;
+            background-color: transparent;
             width: 100%;
             height: 100%;
         }
+        body { background: radial-gradient(ellipse at 65% 35%, #130e29, #000 70%); }
+        canvas, #continue { position: absolute; inset: 0; }
+        canvas[hidden] { display: none; }
+        #nebula { opacity: 0; pointer-events: none; transition: opacity .25s; }
+        #nebula.ready { opacity: 1; }
+        #nebula.warp { transform: scale(1.13); filter: brightness(2); transition: transform .6s ease-in, filter .6s ease-in; }
+        #nebula.depart { opacity: 0; }
+        #continue { display: block; }
+        #continue:focus-visible { outline: 2px solid #b1c9fc; outline-offset: -6px; }
+        @media (prefers-reduced-motion: reduce) { #nebula.ready { transition: none; } }
     </style>
 </head>
 <body>
-    <canvas id="starfield"></canvas>
-    <script src="starfield.js"></script>
+    <a id="continue" href="https://stirlo.be/" aria-label="Continue to stirlo.be"></a>
+    <canvas id="starfield" hidden aria-hidden="true"></canvas>
+    <canvas id="nebula" aria-hidden="true"></canvas>
+    <script type="module" src="visual/renderer.js"></script>
 </body>
 </html>
