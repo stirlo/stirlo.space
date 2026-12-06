@@ -1,6 +1,7 @@
-document.addEventListener('DOMContentLoaded', () => {
+function startStarfield() {
     const canvas = document.getElementById('starfield');
     const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
     const NUM_STARS = 2000;
     const CENTER_DEAD_ZONE = 40;
@@ -72,9 +73,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let lastFrame = performance.now();
+    let frame;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 
     function draw() {
-        requestAnimationFrame(draw);
+        if (document.hidden) return;
+        frame = requestAnimationFrame(draw);
         const now = performance.now();
         const dt = Math.min((now - lastFrame) / 16.67, 3); // normalise to ~60fps
         lastFrame = now;
@@ -83,7 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (warpMode && warpStrength < 1) warpStrength = Math.min(warpStrength + 0.04, 1);
         if (!warpMode && warpStrength > 0) warpStrength = Math.max(warpStrength - 0.03, 0);
 
-        const speedBoost = 1 + warpStrength * 12;
+        const speedBoost = reduce.matches ? 0.2 : 1 + warpStrength * 12;
 
         // Fade trail — shorter in warp for streak effect
         ctx.fillStyle = warpStrength > 0.1
@@ -117,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 : 1.0;
 
             // In warp mode draw streaks instead of circles
-            if (warpStrength > 0.3) {
+            if (!reduce.matches && warpStrength > 0.3) {
                 const streakLen = effectiveSpeed * 4 * warpStrength;
                 ctx.beginPath();
                 ctx.moveTo(star.x, star.y);
@@ -138,6 +142,11 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
     draw();
+    document.addEventListener('visibilitychange', () => {
+        cancelAnimationFrame(frame);
+        lastFrame = performance.now();
+        if (!document.hidden) draw();
+    });
 
     // Click: toggle warp, then navigate after a beat
     let clickTimer = null;
@@ -160,4 +169,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 1200);
         }
     });
-});
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startStarfield, { once: true });
+} else {
+    startStarfield();
+}
