@@ -4,7 +4,7 @@ export async function createWebGPU(canvas, onLoss) {
   if (!adapter) throw new Error('WebGPU unavailable');
   const device = await adapter.requestDevice();
   try {
-    const response = await fetch(new URL('./nebula.wgsl', import.meta.url));
+    const response = await fetch(new URL('./nebula.wgsl?v=voyage-1', import.meta.url));
     if (!response.ok) throw new Error('Missing WGSL shader');
     const module = device.createShaderModule({ code: await response.text() });
     const messages = (await module.getCompilationInfo()).messages;
@@ -41,7 +41,7 @@ export async function createWebGPU(canvas, onLoss) {
       await configure();
     }
 
-    const values = new Float32Array(12);
+    const values = new Float32Array(20);
     const uniforms = device.createBuffer({ size: values.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     const bindGroup = device.createBindGroup({
       layout: pipeline.getBindGroupLayout(0),
@@ -49,7 +49,7 @@ export async function createWebGPU(canvas, onLoss) {
     });
     canvas.dataset.renderer = hdr ? 'webgpu-hdr' : 'webgpu-sdr';
     device.lost.then(onLoss);
-    return (time, x, y, impact, warp, scale, motion) => {
+    return (time, x, y, impact, warp, scale, motion, view) => {
       values[0] = canvas.width;
       values[1] = canvas.height;
       values[2] = time;
@@ -62,6 +62,14 @@ export async function createWebGPU(canvas, onLoss) {
       values[9] = warp;
       values[10] = scale;
       values[11] = Number(motion);
+      values[12] = view ? view.sector.x + (view.progress - 0.45) * 0.18 - x * 0.045 : 0;
+      values[13] = view ? view.sector.y - y * 0.045 : 0;
+      values[14] = view ? view.sector.size * view.passage : 0;
+      values[15] = view ? Math.min(1, view.progress * 28, (1 - view.progress) * 12) : 0;
+      values[16] = view?.sector.type ?? 0;
+      values[17] = view?.sector.shade ?? 0;
+      values[18] = view?.sector.tilt ?? 0;
+      values[19] = view?.progress ?? 0;
       device.queue.writeBuffer(uniforms, 0, values);
       const encoder = device.createCommandEncoder();
       const pass = encoder.beginRenderPass({

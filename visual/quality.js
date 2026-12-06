@@ -5,7 +5,9 @@ export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 /** Keep internal resolution within the frame budget and lower idle power use. */
 export function createQuality(onChange, storageKey = 'tfp-quality-v1') {
   const parameter = new URLSearchParams(location.search).get('q');
-  const pinned = tiers.includes(parameter) ? parameter : null;
+  let preference;
+  try { preference = localStorage.getItem(storageKey + '-mode'); } catch {}
+  let pinned = tiers.includes(parameter) ? parameter : tiers.includes(preference) ? preference : null;
   let saved;
   try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch {}
   const phone = matchMedia('(max-width: 650px) and (pointer: coarse)').matches;
@@ -30,6 +32,15 @@ export function createQuality(onChange, storageKey = 'tfp-quality-v1') {
   }
 
   return {
+    get mode() { return pinned ?? 'auto'; },
+    setMode(mode) {
+      pinned = tiers.includes(mode) ? mode : null;
+      index = tiers.indexOf(pinned ?? (phone ? 'medium' : 'high'));
+      effective = -1;
+      cooldown = 0;
+      this.reset();
+      try { localStorage.setItem(storageKey + '-mode', this.mode); } catch {}
+    },
     interact(now = performance.now()) { lastInput = now; },
     reset() { windowStarted = 0; samples = []; slowSince = fastSince = null; },
     frame(now, interval, cpuWork) {

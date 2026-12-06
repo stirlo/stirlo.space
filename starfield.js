@@ -161,7 +161,7 @@ function startStarfield() {
 
     // Tap spacebar = warp too
     document.addEventListener('keydown', (e) => {
-        if (e.code === 'Space') {
+        if (e.code === 'Space' && !e.defaultPrevented && !e.target.closest?.('button, select, summary, a')) {
             warpMode = true;
             clearTimeout(clickTimer);
             clickTimer = setTimeout(() => {
