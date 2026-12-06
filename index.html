@@ -40,6 +40,23 @@
         #nebula.depart { opacity: 0; }
         #continue { display: block; }
         #continue:focus-visible { outline: 2px solid #b1c9fc; outline-offset: -6px; }
+        #voyage-sky { pointer-events: none; }
+        .voyaging #continue { z-index: 1; }
+        #navigation { position: absolute; z-index: 2; inset: auto 16px max(16px, env(safe-area-inset-bottom)); color: #f0edff; font: 14px/1.45 system-ui, sans-serif; pointer-events: none; }
+        #navigation button, #voyage { pointer-events: auto; }
+        #voyage-toggle, #voyage { background: #100d1ae8; border: 1px solid #aab0e260; border-radius: 9px; color: inherit; }
+        #voyage-toggle { padding: 9px 14px; font: inherit; cursor: pointer; }
+        #voyage-toggle[aria-pressed="true"] { background: #352954; }
+        #voyage-hide { margin-left: auto; padding: 0; border: 0; background: none; color: #d9d0ff; font: inherit; text-decoration: underline; cursor: pointer; }
+        #voyage { width: min(310px, 100%); box-sizing: border-box; padding: 12px 14px; margin-bottom: 8px; }
+        .voyage-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; }
+        #voyage-status { font-weight: 600; margin-bottom: 8px; }
+        #voyage-distance { color: #c5b9de; font-variant-numeric: tabular-nums; }
+        #voyage a { color: #d9d0ff; }
+        #voyage select { background: #211734; color: #fff; border: 1px solid #aab0e260; border-radius: 5px; padding: 3px; }
+        #voyage details { margin-top: 8px; }
+        #voyage-log { max-height: min(27vh, 180px); overflow: auto; padding-left: 24px; }
+        #navigation :focus-visible { outline: 2px solid #d9d0ff; outline-offset: 3px; }
         @media (prefers-reduced-motion: reduce) { #nebula.ready { transition: none; } }
     </style>
 </head>
@@ -47,6 +64,26 @@
     <a id="continue" href="https://stirlo.be/" aria-label="Continue to stirlo.be"></a>
     <canvas id="starfield" hidden aria-hidden="true"></canvas>
     <canvas id="nebula" aria-hidden="true"></canvas>
-    <script type="module" src="visual/renderer.js"></script>
+    <canvas id="voyage-sky" hidden aria-hidden="true"></canvas>
+    <div id="navigation">
+        <aside id="voyage" aria-label="Voyage controls" hidden>
+            <div id="voyage-status" aria-live="polite"></div>
+            <div class="voyage-line">
+                <label>Cruise <select id="cruise-speed">
+                    <option value="1">1×</option><option value="4">4×</option><option value="12">12×</option><option value="32">32×</option>
+                </select></label>
+                <label>Quality <select id="voyage-quality">
+                    <option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option>
+                </select></label>
+                <output id="voyage-distance" aria-label="Lifetime distance"></output>
+                <a id="voyage-jump" href="https://stirlo.be/?from=space">Jump to stirlo.be</a>
+                <button type="button" id="voyage-hide">Hide controls</button>
+            </div>
+            <output id="voyage-benchmark" hidden></output>
+            <details><summary>Ship log</summary><ol id="voyage-log"></ol></details>
+        </aside>
+        <button type="button" id="voyage-toggle" aria-controls="voyage" aria-pressed="false" hidden>Voyage</button>
+    </div>
+    <script type="module" src="visual/renderer.js?v=voyage-1"></script>
 </body>
 </html>
