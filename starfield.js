@@ -79,10 +79,6 @@ function startStarfield() {
     function draw() {
         if (document.hidden) return;
         frame = requestAnimationFrame(draw);
-        if (document.documentElement.classList.contains('play-active')) {
-            lastFrame = performance.now();
-            return;
-        }
         const now = performance.now();
         const dt = Math.min((now - lastFrame) / 16.67, 3); // normalise to ~60fps
         lastFrame = now;
