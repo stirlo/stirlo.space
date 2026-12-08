@@ -38,7 +38,11 @@
         #nebula.ready { opacity: 1; }
         #nebula.warp { transform: scale(1.13); filter: brightness(2); transition: transform .6s ease-in, filter .6s ease-in; }
         #nebula.depart { opacity: 0; }
-        #continue { display: block; }
+        #continue { display: block; z-index: 1; width: 100%; height: 100%; border: 0; background: transparent; }
+        #jump-confirm { color: #f0edff; background: #181225; border: 1px solid #8f82ab; border-radius: 9px; font: 15px/1.5 system-ui, sans-serif; }
+        #jump-confirm p { margin-top: 0; }
+        #jump-confirm button { color: inherit; background: #33284a; border: 1px solid #8f82ab; padding: 7px 12px; border-radius: 5px; font: inherit; cursor: pointer; }
+        #jump-confirm::backdrop { background: #0b07195c; }
         #continue:focus-visible { outline: 2px solid #b1c9fc; outline-offset: -6px; }
         #voyage-sky { pointer-events: none; }
         .voyaging #continue { z-index: 1; }
@@ -59,12 +63,17 @@
         #navigation :focus-visible { outline: 2px solid #d9d0ff; outline-offset: 3px; }
         @media (prefers-reduced-motion: reduce) { #nebula.ready { transition: none; } }
     </style>
+<link rel="stylesheet" href="/assets/play-mode/play.css">
 </head>
 <body>
-    <a id="continue" href="https://stirlo.be/" aria-label="Continue to stirlo.be"></a>
+    <button type="button" id="continue" aria-label="Open jump confirmation"></button>
     <canvas id="starfield" hidden aria-hidden="true"></canvas>
     <canvas id="nebula" aria-hidden="true"></canvas>
     <canvas id="voyage-sky" hidden aria-hidden="true"></canvas>
+    <dialog id="jump-confirm" aria-labelledby="jump-title">
+        <p id="jump-title">Jump to stirlo.be?</p>
+        <form method="dialog"><button value="stay" autofocus>Stay here</button> <button value="jump">Jump</button></form>
+    </dialog>
     <div id="navigation">
         <aside id="voyage" aria-label="Voyage controls" hidden>
             <div id="voyage-status" aria-live="polite"></div>
@@ -84,6 +93,7 @@
         </aside>
         <button type="button" id="voyage-toggle" aria-controls="voyage" aria-pressed="false" hidden>Voyage</button>
     </div>
-    <script type="module" src="visual/renderer.js?v=voyage-1"></script>
+    <script type="module" src="visual/renderer.js?v=confirm-1"></script>
+<script data-cfasync="false" type="module" data-play-mode="space" src="/assets/play-mode/play.js"></script>
 </body>
 </html>

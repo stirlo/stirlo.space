@@ -7,6 +7,7 @@ const destination = 'https://stirlo.be/?from=space';
 const original = document.querySelector('#starfield');
 let canvas = document.querySelector('#nebula');
 const exit = document.querySelector('#continue');
+const confirmation = document.querySelector('#jump-confirm');
 let renderer;
 let frame;
 let scale = 0.75;
@@ -90,7 +91,7 @@ function fallback() {
   if (!document.querySelector('script[data-legacy-stars]')) {
     const legacy = document.createElement('script');
     legacy.dataset.legacyStars = '';
-    legacy.src = new URL('../starfield.js?v=voyage-1', import.meta.url);
+    legacy.src = new URL('../starfield.js?v=confirm-1', import.meta.url);
     document.body.append(legacy);
   }
   if (!document.hidden) frame = requestAnimationFrame(draw);
@@ -99,6 +100,11 @@ function fallback() {
 /** Advance only during visible frames, keeping the shockwave on the scene clock. */
 function draw(now) {
   frame = undefined;
+  if (document.documentElement.classList.contains('play-active')) {
+    previous = rendered = 0;
+    if (!document.hidden) frame = requestAnimationFrame(draw);
+    return;
+  }
   const interval = previous ? now - previous : 0;
   previous = now;
   const budget = quality.frame(now, interval, work);
@@ -157,15 +163,26 @@ exit.addEventListener('click', event => {
     }
     return;
   }
-  if (!renderer || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  if (warp) return;
-  if (!reducedMotion.matches) {
+  if (!warp && !confirmation.open) {
     impact[0] = event.detail ? (event.clientX - innerWidth / 2) / innerHeight : 0;
     impact[1] = event.detail ? (innerHeight / 2 - event.clientY) / innerHeight : 0;
+    confirmation.showModal();
+  }
+});
+
+document.querySelector('#voyage-jump').addEventListener('click', event => {
+  event.preventDefault();
+  if (!warp && !confirmation.open) confirmation.showModal();
+});
+
+confirmation.addEventListener('close', () => {
+  if (confirmation.returnValue !== 'jump' || warp) return;
+  confirmation.returnValue = 'stay';
+  if (!reducedMotion.matches) {
     impact[2] = elapsed;
     warpStarted = performance.now();
     canvas.classList.add('warp');
+    window.dispatchEvent(new Event('stirlo:warp'));
   } else {
     canvas.classList.add('depart');
   }
@@ -173,7 +190,7 @@ exit.addEventListener('click', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.code !== 'Space' || event.repeat || event.target.closest?.('button, select, summary, a') || (!renderer && !voyage.active)) return;
+  if (event.code !== 'Space' || event.repeat || event.target.closest?.('button, select, summary, a') || confirmation.open || document.documentElement.classList.contains('play-active')) return;
   event.preventDefault();
   exit.click();
 });

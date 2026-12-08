@@ -79,6 +79,10 @@ function startStarfield() {
     function draw() {
         if (document.hidden) return;
         frame = requestAnimationFrame(draw);
+        if (document.documentElement.classList.contains('play-active')) {
+            lastFrame = performance.now();
+            return;
+        }
         const now = performance.now();
         const dt = Math.min((now - lastFrame) / 16.67, 3); // normalise to ~60fps
         lastFrame = now;
@@ -148,27 +152,7 @@ function startStarfield() {
         if (!document.hidden) draw();
     });
 
-    // Click: toggle warp, then navigate after a beat
-    let clickTimer = null;
-    canvas.addEventListener('click', () => {
-        if (warpMode) return;
-        warpMode = true;
-        clearTimeout(clickTimer);
-        clickTimer = setTimeout(() => {
-            window.location.href = 'https://stirlo.be';
-        }, 1200);
-    });
-
-    // Tap spacebar = warp too
-    document.addEventListener('keydown', (e) => {
-        if (e.code === 'Space' && !e.defaultPrevented && !e.target.closest?.('button, select, summary, a')) {
-            warpMode = true;
-            clearTimeout(clickTimer);
-            clickTimer = setTimeout(() => {
-                window.location.href = 'https://stirlo.be';
-            }, 1200);
-        }
-    });
+    window.addEventListener('stirlo:warp', () => { warpMode = true; });
 }
 
 if (document.readyState === 'loading') {
