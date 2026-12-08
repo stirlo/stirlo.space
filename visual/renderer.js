@@ -91,7 +91,7 @@ function fallback() {
   if (!document.querySelector('script[data-legacy-stars]')) {
     const legacy = document.createElement('script');
     legacy.dataset.legacyStars = '';
-    legacy.src = new URL('../starfield.js?v=confirm-1', import.meta.url);
+    legacy.src = new URL('../starfield.js?v=inline-jump-1', import.meta.url);
     document.body.append(legacy);
   }
   if (!document.hidden) frame = requestAnimationFrame(draw);
@@ -100,11 +100,6 @@ function fallback() {
 /** Advance only during visible frames, keeping the shockwave on the scene clock. */
 function draw(now) {
   frame = undefined;
-  if (document.documentElement.classList.contains('play-active')) {
-    previous = rendered = 0;
-    if (!document.hidden) frame = requestAnimationFrame(draw);
-    return;
-  }
   const interval = previous ? now - previous : 0;
   previous = now;
   const budget = quality.frame(now, interval, work);
@@ -163,21 +158,33 @@ exit.addEventListener('click', event => {
     }
     return;
   }
-  if (!warp && !confirmation.open) {
+  if (!warp && confirmation.hidden) {
     impact[0] = event.detail ? (event.clientX - innerWidth / 2) / innerHeight : 0;
     impact[1] = event.detail ? (innerHeight / 2 - event.clientY) / innerHeight : 0;
-    confirmation.showModal();
+    offerJump(exit);
   }
 });
 
+let returnFocus;
+function offerJump(control) {
+  if (warp || !confirmation.hidden) return;
+  returnFocus = control;
+  confirmation.hidden = false;
+  document.querySelector('#jump-stay').focus();
+}
+function dismissJump() {
+  confirmation.hidden = true;
+  returnFocus?.focus();
+}
 document.querySelector('#voyage-jump').addEventListener('click', event => {
   event.preventDefault();
-  if (!warp && !confirmation.open) confirmation.showModal();
+  offerJump(event.currentTarget);
 });
+document.querySelector('#jump-stay').addEventListener('click', dismissJump);
 
-confirmation.addEventListener('close', () => {
-  if (confirmation.returnValue !== 'jump' || warp) return;
-  confirmation.returnValue = 'stay';
+document.querySelector('#jump-yes').addEventListener('click', () => {
+  if (confirmation.hidden || warp) return;
+  confirmation.hidden = true;
   if (!reducedMotion.matches) {
     impact[2] = elapsed;
     warpStarted = performance.now();
@@ -190,7 +197,11 @@ confirmation.addEventListener('close', () => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.code !== 'Space' || event.repeat || event.target.closest?.('button, select, summary, a') || confirmation.open || document.documentElement.classList.contains('play-active')) return;
+  if (event.key === 'Escape' && !confirmation.hidden) {
+    dismissJump();
+    return;
+  }
+  if (event.code !== 'Space' || event.repeat || event.target.closest?.('button, select, summary, a') || !confirmation.hidden) return;
   event.preventDefault();
   exit.click();
 });
